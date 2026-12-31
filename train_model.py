@@ -23,6 +23,15 @@ df.columns = (
     )
 
 
+# Drop missing values
+df = df.dropna(subset=['product title', 'category label'])
+
+# Drop unnecessery cols
+df = df.drop(columns=["product id", "merchant id", "product code",
+                      "number of views", "merchant rating", 
+                      "listing date"])
+
+
 # Standardize product titles
 df["product title"] = df["product title"].str.lower().str.strip()
 
@@ -53,10 +62,6 @@ category_mapping = {
 df['category label'] = df['category label'].replace(category_mapping)
 
 
-# Drop missing values
-df = df.dropna(subset=['product title', 'category label'])
-
-
 
 # Features and labels
 X = df["product title"]
@@ -73,16 +78,13 @@ X_train, X_test, y_train, y_test = train_test_split(
     )
 
 
-# TF-IDF vectorization
-vectorizer = TfidfVectorizer()
-X_train_vec = vectorizer.fit_transform(X_train)
-X_test_vec = vectorizer.transform(X_test)
-
-
 
 # Model
 pipeline = Pipeline([
-    ("tfidf", TfidfVectorizer()),
+    ("tfidf", TfidfVectorizer(
+        analyzer="char",
+        ngram_range=(2, 5)
+        )),
     ("classifier", LinearSVC())
     ])
 
@@ -104,6 +106,3 @@ pipeline.fit(X, y)
 joblib.dump(pipeline, "model/category_prediction_model.pkl")
 
 print("✅ Model trained and saved as 'model/category_prediction_model.pkl'")
-
-print(df.shape)
-print(df["category label"].value_counts())

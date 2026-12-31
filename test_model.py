@@ -5,12 +5,12 @@ import joblib
 model = joblib.load("model/category_prediction_model.pkl")
 
 
-print("Model loaded successfully!")
+print("\nModel loaded successfully!")
 print("Type 'exit' to quit.\n")
 
 
 while True:
-    title = input("📝 Enter product title: ").strip()
+    title = input("Enter product title: ").strip().lower()
 
     if title.lower() == "exit":
         print("Exiting...")
